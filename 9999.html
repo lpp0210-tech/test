@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【夢核】</title>
+    <style>
+        /* ==========================================
+           🎨 視覺風格與美學：夢核 (Dreamcore) 迷離氛圍
+           ========================================== */
+        :root {
+            /* 4-6 個指定核心配色：深空虛無、迷離粉紫、幻境藍、記憶金、錯置紅 */
+            --color-space-void: #110e1a;      /* 深空虛無（背景底色） */
+            --color-liminal-pink: #d4a5b8;    /* 迷離粉紫（懷舊濾鏡色） */
+            --color-ethereal-blue: #a0c4ff;   /* 幻境藍（半夢半醒的微光） */
+            --color-glow-gold: #ffd166;       /* 記憶金（正確線索提示） */
+            --color-glitch-red: #ff6b6b;      /* 錯置紅（意識異常/答錯） */
+            --color-misty-white: #f4f1de;     /* 迷霧白（高易讀性主文字） */
+            
+            --card-bg: rgba(26, 22, 39, 0.6);
+            --border-glow: rgba(160, 196, 255, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--color-space-void);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(212, 165, 184, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(160, 196, 255, 0.15) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: var(--color-misty-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* 主容器 */
+        .container {
+            width: 100%;
+            max-width: 760px;
+            z-index: 5;
+        }
+
+        /* 標題與標籤 */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: var(--color-misty-white);
+            text-shadow: 0 0 20px rgba(212, 165, 184, 0.5);
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 16px;
+            font-size: 0.9rem;
+            background: rgba(212, 165, 184, 0.15);
+            border: 1px solid var(--color-liminal-pink);
+            border-radius: 4px;
+            color: var(--color-liminal-pink);
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* 資訊面板與進度條 */
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 1.15rem;
+            padding: 0 5px;
+        }
+
+        .progress-text { color: var(--color-ethereal-blue); font-weight: bold; }
+        .score-text { color: var(--color-glow-gold); font-weight: bold; }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--color-ethereal-blue), var(--color-liminal-pink));
+            box-shadow: 0 0 10px var(--color-ethereal-blue);
+            transition: width 0.4s ease;
+        }
+
+        /* 核心卡片面版（毛玻璃質感與溫和模糊） */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        /* 題目區 */
+        .question-area {
+            margin-bottom: 30px;
+        }
+
+        .difficulty-badge {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-right: 10px;
+            vertical-align: middle;
+            letter-spacing: 1px;
+        }
+        .badge-easy { background: rgba(160, 196, 255, 0.2); color: var(--color-ethereal-blue); border: 1px solid var(--color-ethereal-blue); }
+        .badge-hard { background: rgba(212, 165, 184, 0.2); color: var(--color-liminal-pink); border: 1px solid var(--color-liminal-pink); }
+
+        .question-text {
+            font-size: 1.45rem;
+            line-height: 1.6;
+            font-weight: 600;
+            display: inline;
+            vertical-align: middle;
+        }
+
+        /* 選項按鈕群（適合學生操作，字大、按鈕明顯） */
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 18px 24px;
+            font-size: 1.2rem;
+            color: var(--color-misty-white);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(160, 196, 255, 0.08);
+            border-color: var(--color-ethereal-blue);
+            transform: translateY(-2px);
+        }
+
+        .option-prefix {
+            font-weight: bold;
+            color: var(--color-ethereal-blue);
+            margin-right: 15px;
+            font-size: 1.25rem;
+        }
+
+        /* 答題張力特效狀態 */
+        .option-btn.correct-glow {
+            background: rgba(255, 209, 102, 0.15) !important;
+            border-color: var(--color-glow-gold) !important;
+            color: var(--color-glow-gold) !important;
+            box-shadow: 0 0 15px rgba(255, 209, 102, 0.3);
+            font-weight: bold;
+        }
+        .option-btn.correct-glow .option-prefix { color: var(--color-glow-gold) !important; }
+
+        .option-btn.wrong-glow {
+            background: rgba(255, 107, 107, 0.15) !important;
+            border-color: var(--color-glitch-red) !important;
+            color: var(--color-glitch-red) !important;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.3);
+        }
+        .option-btn.wrong-glow .option-prefix { color: var(--color-glitch-red) !important; }
+
+        /* 線索解說面板 */
+        .clue-panel {
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid var(--color-glow-gold);
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .clue-title {
+            font-size: 1.05rem;
+            color: var(--color-glow-gold);
+            font-weight: bold;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .clue-text {
+            font-size: 1.05rem;
+            color: #c9c4b7;
+            line-height: 1.6;
+        }
+
+        /* 按鈕控制區 */
+        .control-area {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, rgba(212, 165, 184, 0.8), rgba(160, 196, 255, 0.8));
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 14px 36px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--color-space-void);
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(160, 196, 255, 0.2);
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(212, 165, 184, 0.4);
+            background: linear-gradient(135deg, rgba(212, 165, 184, 1), rgba(160, 196, 255, 1));
+        }
+
+        /* 結算畫面 */
+        .result-screen {
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            color: var(--color-liminal-pink);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: var(--color-glow-gold);
+            text-shadow: 0 0 25px rgba(255, 209, 102, 0.4);
+            margin: 20px 0;
+        }
+
+        .result-comment {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            margin-bottom: 35px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 動態張力特效 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake {
+            animation: h-shake 0.35s ease-in-out;
+        }
+        @keyframes h-shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .pulse {
+            animation: center-pulse 0.4s ease-out;
+        }
+        @keyframes center-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.015); }
+            100% { transform: scale(1); }
+        }
+
+        /* 完美支援手機與電腦版（RWD） */
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .header h1 { font-size: 2.3rem; letter-spacing: 4px; }
+            .card { padding: 22px 18px; border-radius: 16px; }
+            .question-text { font-size: 1.2rem; }
+            .option-btn { padding: 15px 18px; font-size: 1.05rem; border-radius: 10px; }
+            .action-btn { width: 100%; text-align: center; padding: 14px 0; border-radius: 12px; }
+            .result-score { font-size: 3.5rem; }
+            .result-comment { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1 id="title-logo">【夢核】</h1>
+            <span class="tag">夢核世界</span>
+        </div>
+
+        <div id="quiz-status-block">
+            <div class="info-panel">
+                <div class="progress-text">意識探針深度: <span id="current-idx-ui">1</span> / 15</div>
+                <div class="score-text">記憶錨定值: <span id="current-score-ui">0</span></div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar-ui"></div>
+            </div>
+        </div>
+
+        <div class="card" id="main-interactive-card">
+            
+            <div id="quiz-flow-window">
+                <div class="question-area">
+                    <span id="diff-badge-ui" class="difficulty-badge"></span>
+                    <h2 id="question-text-ui" class="question-text">載入意識碎片中...</h2>
+                </div>
+                
+                <div class="options-group" id="options-container-ui">
+                    </div>
+                
+                <div class="clue-panel" id="clue-panel-ui">
+                    <div class="clue-title" id="clue-status-title">✨ 夢境編織解碼線索：</div>
+                    <div class="clue-text" id="clue-content-ui"></div>
+                </div>
+
+                <div class="control-area">
+                    <button class="action-btn" id="next-step-btn" onclick="nextQuestion()">潛入下一層夢境 →</button>
+                </div>
+            </div>
+
+            <div id="result-flow-window" class="result-screen">
+                <h2 class="result-title">🔮 虛幻意識流重組完畢</h2>
+                <div class="result-score"><span id="final-score-ui">0</span> <span style="font-size: 1.3rem; color: var(--color-liminal-pink);">/ 150</span></div>
+                <div class="result-comment" id="final-comment-ui"></div>
+                <div class="control-area" style="justify-content: center; margin-top: 20px;">
+                    <button class="action-btn" id="restart-btn" style="display: inline-block;" onclick="initDreamQuiz()">重新喚醒（重新挑戰）</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           🔔 【使用者提示：若要更換題目，只需修改此處 easyQuestions 與 hardQuestions 陣列】
+           出題規範：正確答案固定放在選項陣列 `o` 的第 0 個位置，執行時程式會自動洗牌。
+           ========================================================================= */
+
+        // 🟢 基礎題庫 (easyQuestions) - 共 35 題
+        const easyQuestions = [
+            { q: "在睡眠科學中，哪一個睡眠階段主要是人類「大量做夢」的黃金時期？", o: ["快速動眼期 (REM)", "非快速動眼第一期 (NREM1)", "深層睡眠期 (NREM3)"], a: 0, e: "快速動眼期 (REM) 伴隨大腦皮質的高度活躍，大部分情節鮮明且邏輯跳躍的夢境都在此時發生。" },
+            { q: "當你意識到「自己正在做夢」，甚至能夠在夢中控制自己的行為，這種夢稱為什麼？", o: ["清醒夢 (Lucid Dream)", "夢中夢 (False Awakening)", "預知夢 (Precognitive Dream)"], a: 0, e: "清醒夢是指作答者在夢中保持自我意識，並能主觀影響夢境情節的奇妙現象。" },
+            { q: "在歷史上撰寫了著名的《夢的解析》，並提出夢是「潛意識願願的達成」的心理學家是？", o: ["西格盟·佛洛伊德", "卡爾·榮格", "阿爾弗雷德·阿德勒"], a: 0, e: "佛洛伊德於 1899 年出版《夢的解析》，奠定了精神分析學派對夢境詮釋的基礎。" },
+            { q: "俗稱「鬼壓床」的現象，在醫學與神經科學上的正確名稱是什麼？", o: ["睡眠癱瘓症 (Sleep Paralysis)", "夢遊症 (Somnambulism)", "猝睡症 (Narcolepsy)"], a: 0, e: "睡眠癱瘓症發生在剛入睡或剛醒來時，大腦已醒但全身肌肉仍處於REM期的放鬆癱瘓狀態。" },
+            { q: "每個人每晚大約會經歷幾次完整的睡眠週期，也就是大約做幾次夢？", o: ["4 到 6 次", "1 次", "超過 20 次"], a: 0, e: "一個完整的睡眠週期約 90-120 分鐘，正常人每晚會循環 4-6 次，所以其實天天都在做多個夢。" },
+            { q: "我們在夢中常夢到「高空墜落」並伴隨身體肌肉猛烈抽動而驚醒，這在生理上稱為？", o: ["入睡抽動 (Hypnic Jerk)", "癲癇發作", "肌肉萎縮反應"], a: 0, e: "入睡抽動是神經系統過渡到睡眠狀態時的一種正常肌肉自發性抽搐，常被大腦解讀為墜落。" },
+            { q: "科學研究指出，人類在清醒後 5 分鐘內，通常會忘記大約多少比例的夢境內容？", o: ["大約 50%", "大約 5%", "完全不會忘記"], a: 0, e: "醒來後 5 分鐘內有將近 50% 的夢境記憶會蒸發，10 分鐘後更會遺忘高達 90% 以上。" },
+            { q: "天生失明（先天盲）的人，在他們的夢境中會發生什麼事？", o: ["沒有視覺畫面，但充滿豐富的聽覺、觸覺與多感官體驗", "和正常人一模一樣有彩色視覺畫面", "完全不會做夢，只有一片虛無"], a: 0, e: "先天盲人因為大腦未接收過視覺訊號，所以夢境沒有畫面，但其聽覺與觸覺空間感極為生動。" },
+            { q: "在夢中發現自己突然回到學校要參加重大考試，卻發現自己完全沒複習，這類夢境常反映現實中的？", o: ["心理壓力與焦慮感", "預知未來真的會考不好", "大腦在重組幾十年前的記憶"], a: 0, e: "考試夢是典型的情緒釋放夢，通常反映了個體近期在生活、工作或人際關係上承受的焦慮與壓力。" },
+            { q: "有些人在夢裡看著自己的雙手，卻發現手指數量不對或形狀模糊，這是因為夢中大腦哪個部分活性降低？", o: ["負責精密邏輯與感官審查的前額葉皮質", "負責聽覺的顳葉", "負責呼吸的腦幹"], a: 0, e: "做夢時前額葉皮質處於半休眠狀態，因此夢中的時間、數字或身體細節常常充滿不符合邏輯的破綻。" },
+            { q: "下列關於動物做夢的敘述，哪一項是最符合目前科學界共識的？", o: ["哺乳類與鳥類等許多高等動物都會經歷 REM 睡眠並做夢", "只有人類才會做夢", "昆蟲和魚類做夢的時間比人類還長"], a: 0, e: "研究顯示，貓、狗、大鼠等哺乳類在睡眠中皆會出現大腦特徵波與眼球快速移動，證實其擁有夢境體驗。" },
+            { q: "夢境情節的推進速度，跟現實生活中的真實時間流逝相比，一般規律是？", o: ["兩者速度基本一致", "夢中過了一年，現實通常只過了一秒", "夢裡的時間完全靜止"], a: 0, e: "科學家在實驗中讓清醒夢受試者在夢中數秒，發現夢境中的時間流速與現實世界幾乎是1比1同步的。" },
+            { q: "俗稱的「夢遊」通常發生在睡眠的哪一個階段？", o: ["深層非快速動眼期 (NREM 第3期)", "快速動眼期 (REM)", "剛準備入睡的淺眠期"], a: 0, e: "夢遊與 REM 夢境無關，它是在非快速動眼的深眠期中，大腦半醒半睡所導致的運動行為。" },
+            { q: "為什麼在現實生活中聞到某種精油香味（如薰衣草），可能會改變我們夢境的基調？", o: ["因為嗅覺訊號能直接傳遞給主管情緒的邊緣系統", "因為嗅覺會在夢裡化為視覺", "這純屬巧合，睡眠中嗅覺是完全關閉的"], a: 0, e: "嗅覺是睡眠中少數保持敏銳的感官，它與情感大腦（邊緣系統）緊密相連，能直接為夢境注入正向或負向情緒。" },
+            { q: "在夢裡以為自己已經起床、刷牙、出門上班，最後猛然醒來發現自己還在床上，這被稱為？", o: ["虛假覺醒 (False Awakening)", "心靈傳送", "多重人格"], a: 0, e: "虛假覺醒又稱夢中夢，作答者的大腦逼真地模擬了清醒後的日常，是一種高度真實的幻覺。" },
+            { q: "夢境中的「日間留存 (Day Residue)」現象是指什麼？", o: ["白天經歷過的事情或想過的話題出現在當晚的夢中", "白天不小心睡著時做的夢", "做夢後白天感到精神百倍"], a: 0, e: "日間留存是指白天的記憶碎片在睡眠中被大腦重新提取、分揀並編織進夢境的常見現象。" },
+            { q: "常常在夢中想要大喊卻發不出聲音、想要逃跑卻雙腿沉重跨不開步伐，這主要是因為？", o: ["運動神經元受到突觸抑制，身體處於低肌張力狀態", "你的靈魂被困在另一個維度", "心臟供血不足產生的假象"], a: 0, e: "REM 睡眠期間，腦幹會主動封鎖運動訊號傳導，使身體無法動彈，以保護你不會隨著夢境做出危險動作。" },
+            { q: "現代睡眠醫學認為，反覆做一模一樣的「重複性惡夢」，最可能與下列何者有強烈關聯？", o: ["未解決的創傷或心理制約 (如 PTSD)", "房間磁場有問題", "晚餐吃太飽導致消化不良"], a: 0, e: "重複發生的惡夢通常是大腦企圖消化、處理未被妥善整合的心理創傷或極大壓力訊號的表現。" },
+            { q: "如果在夢中夢見自己「正在飛翔」，在傳統心理學派常被解讀為？", o: ["追求自由、克服困難或渴望掌握控制權的心理寫照", "預示體重即將減輕", "靈魂正在離開肉體飛往太空"], a: 0, e: "飛翔夢常與「追求超越」、「擺脫現實束縛」或重獲主導權的心理能量投射有關。" },
+            { q: "大腦中的哪一個內分泌腺體負責分泌「褪黑激素」，用來調節我們的睡眠與清醒週期？", o: ["松果體", "甲狀腺", "腎上腺"], a: 0, e: "松果體會在黑暗環境下啟動褪黑激素的分泌，向身體發出「該睡覺、該做夢了」的生理訊號。" },
+            { q: "大部分的人都說自己做的夢是彩色的。但在上世紀 50 年代卻有大量受試者報告夢是黑白的，原因是？", o: ["當時主流的電視與電影大多是黑白單色的", "當時人類大腦的感光細胞尚未發育完全", "那是科學家統計數據偽造的結果"], a: 0, e: "研究發現媒介會塑造意識，黑白媒體時代的人更容易將夢境記憶錨定為黑白畫面。" },
+            { q: "當我們一整晚都在熬夜不睡覺，隔天補眠時往往會做非常多、非常密集的夢，這稱為什麼？", o: ["快速動眼期反彈 (REM Rebound)", "睡眠超載現象", "慢性大腦中毒"], a: 0, e: "長期缺乏睡眠後，大腦會優先補足具有高度重要性的 REM 睡眠，導致補眠時夢境密度爆發。" },
+            { q: "夢境中的情緒體驗，最常見且佔比最高的是哪一種？", o: ["焦慮、恐懼與擔憂", "狂喜與極度快樂", "毫無波瀾的平計"], a: 0, e: "統計顯示，人類夢境中的負面情緒（特別是焦慮與恐懼）在比例上高於正面情緒，這與大腦的危險演練機制有關。" },
+            { q: "有些人在夢中受到外部真實聲音（如現實中垃圾車播的樂曲）影響，夢境裡就剛好出現樂器演奏，這稱為什麼？", o: ["感官刺激編織入夢 (Sensory Incorporation)", "超感官知覺 (ESP)", "時空裂縫現象"], a: 0, e: "大腦在睡眠中仍會接收外部微弱的物理刺激，並將其加工、包裝後編織進當前的夢境情節中。" },
+            { q: "著名的瑞士心理學家卡爾·榮格認為，夢中出現的神秘古老符號或怪獸，往往是源自於人類的？", o: ["集體潛意識 (Collective Unconscious)", "前世的記憶殘留", "兒時被父母責罵的陰影"], a: 0, e: "榮格提出集體潛意識與「原型」概念，認為夢是全人類共通精神遺產與象徵符號的展現窗口。" },
+            { q: "如果一個人在半夜裡一邊睡覺一邊喃喃自語、大聲說話，這在臨床上稱為？", o: ["說夢話 (Somniloquy)", "磨牙症", "夢魘失控"], a: 0, e: "說夢話在醫學上稱作 Somniloquy，多發生在非快速動眼期，通常是無害的神經偶發事件。" },
+            { q: "大腦中主管恐懼、憤怒等強烈情緒的「杏仁核」，在我們做惡夢時的活躍程度通常是？", o: ["極度活躍", "完全關閉休眠", "與平時一模一樣"], a: 0, e: "惡夢發生時，大腦邊緣系統的杏仁核會高度興奮，這也是為什麼夢中的恐懼感會顯得無比真實。" },
+            { q: "在民間傳說中常有「夢見掉牙齒代表親人不幸」的說法，但現代心理學統計通常認為掉牙齒的夢反映了？", o: ["對失去控制權、老化或自身形象受損的潛在焦慮", "身體嚴重缺乏鈣質", "純粹是白天牙刷得太大力"], a: 0, e: "心理學上，牙齒常象徵力量與外在形象，掉牙齒多半連結到個體內心對失控、無力感或自我懷疑的焦慮。" },
+            { q: "我們在清晨快醒來之前做的夢，通常具有什麼特點？", o: ["情節最長、最生動，且醒來後最容易被清晰記住", "都是黑白的片段", "絕對不會有任何情緒"], a: 0, e: "隨著睡眠時間往後推進，REM 睡眠期的持續時間會越來越長，因此早晨的夢往往最豐富且記憶最新鮮。" },
+            { q: "如果想在現實中提高自己「記住夢境」的機率，下列哪一個做法是科學界證實最有效的？", o: ["在床頭放本筆記，醒來立刻保持不動並記錄下來", "睡前吃很多止痛藥", "醒來立刻下床做 50 個仰臥起坐"], a: 0, e: "醒來時保持身體靜止並立刻動筆記錄，能防止動覺神經激活摧毀脆弱的短暫夢境記憶痕跡。" },
+            { q: "以下關於「夢境是否能預知未來」的科學解釋，哪一項是最符合理性邏輯的？", o: ["多為巧合、選擇性記憶與大腦事後強行連結的結果", "人類大腦確實內建超時空感知量子雷達", "夢境百分之百是未來事件的投影"], a: 0, e: "所謂預知夢多源於「巧合效應」：我們做了無數個夢，只會記住那一個剛好與現實重合的夢，並放大其神秘感。" },
+            { q: "人如果完全不准做夢（在實驗中只要一進入 REM 期就把受試者叫醒），連續幾天後會發生什麼？", o: ["專注力崩潰、情緒極度不穩甚至出現幻覺", "變得更加聰明清醒", "體重暴增但精神很好"], a: 0, e: "REM 睡眠和夢境對大腦的情緒調節與記憶鞏固至關重要，剝奪夢境會導致嚴重的精神狀態不穩定。" },
+            { q: "有時我們會覺得眼前的現實場景好像在夢裡早就經歷過，這種奇妙的似曾相識感被稱為什麼？", o: ["既視感 (Déjà vu)", "超感官共鳴", "平行宇宙交疊"], a: 0, e: "既視感 (Déjà vu) 在神經科學上通常是大腦記憶檢索路徑發生短暫微小延遲、造成資訊錯置的生理現象。" },
+            { q: "嬰兒與新生兒的睡眠中，快速動眼期 (REM) 也就是做夢階段所佔的比例如何？", o: ["顯著高於成年人，高達 50% 以上", "顯著低於成年人，幾乎不做夢", "與成年人完全一樣"], a: 0, e: "新生兒的 REM 睡眠佔比極高，科學家認為這有助於嬰兒大腦在早期進行神經網絡的建立與視覺皮質發育。" },
+            { q: "我們在夢中世界很少能順利地「閱讀書本長篇文字」或「看清電子錶數字」，這是因為？", o: ["負責語言與邏輯的左腦皮質在做夢時受到強烈抑制", "眼睛視網膜在夜間無法對焦", "夢境世界的時間流速太快"], a: 0, e: "語言理解與時間邏輯需要高度集中的大腦皮質參與，做夢時這些區域停工，所以夢裡的字體與數字常會不斷變換扭曲。" }
+        ];
+
+        // 🔴 進階題庫 (hardQuestions) - 共 15 題
+        const hardQuestions = [
+            { q: "在 REM 睡眠期間，腦幹的哪一個特殊結構會發射訊號，進而引發視覺皮質的活化，被視為夢境畫面的起點？", o: ["橋腦-外側膝狀體-枕葉皮質波 (PGO waves)", "下視丘視交叉上核 (SCN)", "大腦黑質紋狀體系統"], a: 0, e: "PGO 波是 REM 睡眠爆發時的特徵神經電波，它由腦幹發射，一路刺激視覺中樞，編織出夢境的畫面。" },
+            { q: "神經科學家霍布森（Hobson）提出的「活化-合成理論 (Activation-Synthesis Hypothesis)」是如何解釋夢的本質？", o: ["夢是大腦對腦幹隨機放電所進行的一種事後嘗試性解讀與故事編織", "夢是靈魂擺脫肉體束縛後進入虛擬平行宇宙的真實冒險", "夢是神經元在夜間清除毒素時產生的物理化學廢棄物"], a: 0, e: "活化-合成理論主張大腦高層皮質非常討厭無邏輯的雜訊，因此會將腦幹隨機的訊號硬拼湊成一段有故事的夢。" },
+            { q: "在清醒與睡眠轉換的邊界（準備入睡時），眼前常出現斑斕幾何圖形或聽到奇怪聲音的幻覺，醫學上稱為什麼？", o: ["入睡前幻覺 (Hypnagogic Imagery)", "醒覺後幻覺 (Hypnopompic Imagery)", "精神分裂症幻聽"], a: 0, e: "入睡前幻覺 (Hypnagogic) 發生在意識由清醒沉入夢境的臨界點；而醒覺後幻覺 (Hypnopompic) 則是醒來時發生的。" },
+            { q: "大腦中的哪一個神經網絡，在清醒且放空、或是處於 REM 睡眠做夢時會高度活躍，被認為與「自我意識與敘事」密不可分？", o: ["預設模式網絡 (Default Mode Network, DMN)", "中央執行網絡 (Central Executive Network)", "突顯網絡 (Salience Network)"], a: 0, e: "預設模式網絡 (DMN) 在人類做白日夢、回憶過去以及 REM 睡眠做夢時皆處於核心主導地位。" },
+            { q: "為什麼在 REM 睡眠做夢時，我們往往無法維持長期的合規邏輯思考？這與大腦中哪一種神經傳導物質的濃度降到谷底有關？", o: ["正腎上腺素 (Noradrenaline)", "乙醯膽鹼 (Acetylcholine)", "多巴胺 (Dopamine)"], a: 0, e: "REM 期大腦中乙醯膽鹼濃度極高（維持大腦活化），但正腎上腺素與血清素幾乎停擺，導致我們失去批判性邏輯與記憶持續力。" },
+            { q: "芬蘭科學家 Revonsuo 提出的「威脅模擬理論 (Threat Simulation Theory)」認為，惡夢在演化生物學上具有什麼正向功能？", o: ["提供安全的虛擬實境環境，讓人體在睡夢中演練對抗遠古危險的生存反應", "懲罰個體白天的錯誤行為以維持群體道德", "純粹是演化留下來的無用神經系統 Bug"], a: 0, e: "威脅模擬理論主張，常做被野獸追趕或處於危機的惡夢，是演化上大腦在幫人類祖先預先演練求生戰術。" },
+            { q: "近年著名的「突觸穩態假說 (Synaptic Homeostasis Hypothesis)」認為，我們在睡覺與做夢時，神經突觸正在進行什麼工程？", o: ["整體突觸權重的選擇性弱化與修剪，為隔天的全新學習清出空間", "無限制地瘋狂生長新突觸以擴張大腦容量", "神經元細胞的完全複製與再生"], a: 0, e: "該假說認為睡眠是為了讓白天過度膨脹的神經突觸進行「降溫與精簡」，將雜訊修剪掉，留下最重要的核心記憶痕跡。" },
+            { q: "在清醒夢的實驗研究中，科學家在實驗室中是如何「精準證實」受試者此刻真的在夢中清醒，而不是作假？", o: ["透過受試者在夢中控制真實眼球做出預先約定好的「左右左右」掃視訊號", "透過夢遊通靈者的口頭轉述", "利用腦電圖直接打印出中文字幕"], a: 0, e: "因為 REM 期全身癱瘓只有眼球肌肉能動，清醒夢先驅拉伯格讓受試者在夢中清醒時控制夢中眼球左右看，成功將訊號傳回現實世界。" },
+            { q: "專門研究夢境、探索夢境、並將做夢視為一種技術的學門與實踐者，被稱為什麼？", o: ["控夢術 / 控夢行者 (Oneironautics / Oneironaut)", "占星術 / 占星師", "催眠術 / 催眠治療師"], a: 0, e: "Oneironaut 意為「夢境的航行者」，專指那些掌握清醒夢技術、在虛幻邊界中自由探索的實踐者。" },
+            { q: "在榮格的心理學體系中，夢中經常出現的「阿尼瑪 (Anima)」與「阿尼姆斯 (Animus)」原型，具體代表什麼含義？", o: ["男性潛意識中的女性意象，與女性潛意識中的男性意象", "夢中的惡魔與天使符號", "人類對金錢與權力的極致渴望"], a: 0, e: "榮格認為每個人心中都潛藏著異性的心靈原型，它們經常化身為夢境中的神秘異性角色前來引導個體。" },
+            { q: "當大腦受到某種藥物干擾，導致突觸間的「乙醯膽鹼分解受阻（濃度暴增）」時，個人的夢境往往會變得？", o: ["異常地極度逼真、情節宏大且色彩絢麗", "完全消失不留痕跡", "變成毫無情緒的純幾何黑白圖形"], a: 0, e: "乙醯膽鹼是驅動 REM 睡眠與大腦視覺化處理的核心燃料，提升其活性會使夢境的清晰度與魔幻感急遽飆升。" },
+            { q: "神經科學研究發現，在 REM 做夢期間，大腦中哪一個區域的活性「顯著低於」清醒狀態，導致我們在夢裡毫無時間觀念且缺乏批判能力？", o: ["背外側前額葉皮質 (DLPFC)", "視覺枕葉中樞", "海馬迴記憶體"], a: 0, e: "背外側前額葉皮質負責工作記憶、邏輯推理與時間排序，它在做夢時的缺席導致我們對夢中荒謬的情節全盤接受。" },
+            { q: "關於「夢遊」與「REM 睡眠行為障礙 (RBD)」的鑑別診斷，下列敘述何者在醫學上是正確的？", o: ["夢遊發生在慢波深眠期且不常記得夢；RBD 發生在 REM 期且常將恐怖夢境付諸實際肢體動作", "兩者完全是同一種疾病在不同年齡的稱呼", "夢遊是醒著的裝病行為，RBD 才是真正的睡眠病症"], a: 0, e: "RBD 是因為腦幹神經退化無法鎖住肌肉張力，導致患者在 REM 期跟著夢境（如打架、逃跑）瘋狂揮拳踢腿，極具危險性。" },
+            { q: "人體大腦在睡眠期間，哪一個系統會如同「洗腦機」般啟動，利用腦脊髓液在神經元間流動，清除包含 β-類澱粉蛋白在內的代謝廢物？", o: ["膠淋巴系統 (Glymphatic System)", "自律神經系統", "內分泌循環系統"], a: 0, e: "近年發現的膠淋巴系統在深眠與做夢時最為活躍，它像清潔工一樣洗刷大腦大大小小的突觸間隙廢物。" },
+            { q: "當你剛從一場大汗淋漓的惡夢中驚醒，你發現心跳極快、呼吸急促。這與大腦中的哪一個「非自律神經核心」在夢中受到強烈活化有關？", o: ["下視丘與其相連的交感神經軸 (HPA軸)", "小腦平衡皮質", "嗅覺小球中樞"], a: 0, e: "夢中的恐懼情節會直接活化下視丘，進而下達指令給交感神經系統，在生理上引發真實的戰或逃身體反應。" }
+        ];
+
+
+        /* =========================================================================
+           🧠 【核心運作 JavaScript 邏輯引擎】
+           ========================================================================= */
+        
+        let selectedQuizSet = []; // 存放當次拼湊出來的 15 題
+        let currentIdx = 0;
+        let score = 0;
+        let isAnswered = false;
+        let runtimeOptions = []; // 存儲當前題目洗牌後的結構
+
+        // 費雪-耶茨隨機洗牌演算法
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 初始化/重置挑戰
+        function initDreamQuiz() {
+            currentIdx = 0;
+            score = 0;
+            isAnswered = false;
+            selectedQuizSet = [];
+
+            // 複製原始陣列以防污染資料
+            let easyPool = [...easyQuestions];
+            let hardPool = [...hardQuestions];
+
+            // 分別洗牌原始池
+            shuffleArray(easyPool);
+            shuffleArray(hardPool);
+
+            // 從基礎抽 10 題，進階抽 5 題
+            let easySelected = easyPool.slice(0, 10).map(q => ({ ...q, type: 'easy' }));
+            let hardSelected = hardPool.slice(0, 5).map(q => ({ ...q, type: 'hard' }));
+
+            // 依序組合：前 10 題為基礎，後 5 題為進階
+            selectedQuizSet = [...easySelected, ...hardSelected];
+
+            // 調整 UI 顯示狀態
+            document.getElementById('quiz-status-block').style.display = 'block';
+            document.getElementById('quiz-flow-window').style.display = 'block';
+            document.getElementById('result-flow-window').style.display = 'none';
+            document.getElementById('current-score-ui').innerText = score;
+
+            loadQuestion();
+        }
+
+        // 渲染題目到畫面上
+        function loadQuestion() {
+            isAnswered = false;
+            document.getElementById('next-step-btn').style.display = 'none';
+            document.getElementById('clue-panel-ui').style.display = 'none';
+
+            let currentData = selectedQuizSet[currentIdx];
+
+            // 更新進度與進度條
+            document.getElementById('current-idx-ui').innerText = currentIdx + 1;
+            let progressPercent = (currentIdx / 15) * 100;
+            document.getElementById('progress-bar-ui').style.width = `${progressPercent}%`;
+
+            // 設定難度標籤
+            let badge = document.getElementById('diff-badge-ui');
+            if (currentData.type === 'easy') {
+                badge.innerText = "基礎意識";
+                badge.className = "difficulty-badge badge-easy";
+            } else {
+                badge.innerText = "進階深淵";
+                badge.className = "difficulty-badge badge-hard";
+            }
+
+            // 填入題目
+            document.getElementById('question-text-ui').innerText = currentData.q;
+
+            // 自動洗牌 3 個選項 (防作弊機制)
+            // 將原本 index 為 0 標記為正確
+            runtimeOptions = currentData.o.map((text, index) => {
+                return { text: text, isCorrect: index === currentData.a };
+            });
+            shuffleArray(runtimeOptions);
+
+            // 生成按鈕 HTML
+            let container = document.getElementById('options-container-ui');
+            container.innerHTML = '';
+            const prefixes = ['A', 'B', 'C'];
+
+            runtimeOptions.forEach((option, idx) => {
+                let btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.setAttribute('onclick', `checkAnswer(${idx})`);
+                btn.innerHTML = `<span class="option-prefix">${prefixes[idx]}.</span> ${option.text}`;
+                container.appendChild(btn);
+            });
+
+            // 注入張力特效：卡片微幅縮放動態
+            let card = document.getElementById('main-interactive-card');
+            card.classList.remove('shake', 'pulse');
+            void card.offsetWidth; // 強制瀏覽器重繪觸發動畫
+            card.classList.add('pulse');
+        }
+
+        // 點擊選項後的驗證邏輯
+        function checkAnswer(chosenIdx) {
+            if (isAnswered) return; // 每題只能作答一次
+            isAnswered = true;
+
+            let currentData = selectedQuizSet[currentIdx];
+            let container = document.getElementById('options-container-ui');
+            let btns = container.getElementsByClassName('option-btn');
+            let card = document.getElementById('main-interactive-card');
+
+            let chosenOption = runtimeOptions[chosenIdx];
+            
+            // 找出洗牌後正確答案落在哪個英文字母
+            const prefixes = ['A', 'B', 'C'];
+            let correctShuffledIdx = runtimeOptions.findIndex(o => o.isCorrect);
+            let correctLetter = prefixes[correctShuffledIdx];
+
+            // 凍結所有選項，並亮出正確答案
+            for (let i = 0; i < btns.length; i++) {
+                btns[i].disabled = true;
+                if (runtimeOptions[i].isCorrect) {
+                    btns[i].classList.add('correct-glow');
+                }
+            }
+
+            // 判斷玩家答案對錯
+            if (chosenOption.isCorrect) {
+                score += 10;
+                document.getElementById('current-score-ui').innerText = score;
+            } else {
+                // 選錯的亮紅色
+                btns[chosenIdx].classList.add('wrong-glow');
+                // 觸發答錯的張力特效 (劇烈震動)
+                card.classList.add('shake');
+            }
+
+            // 呈現「解答說明與線索」面板
+            let panelTitle = chosenOption.isCorrect 
+                ? `✨ 意識同步成功！正確答案為 (${correctLetter})` 
+                : `❌ 意識產生偏差！正確答案為 (${correctLetter})`;
+            
+            document.getElementById('clue-status-title').innerText = panelTitle;
+            document.getElementById('clue-content-ui').innerText = currentData.e;
+            document.getElementById('clue-panel-ui').style.display = 'block';
+
+            // 呈現「下一題」按鈕
+            let nextBtn = document.getElementById('next-step-btn');
+            if (currentIdx === 14) {
+                nextBtn.innerText = "🔮 檢視最終重組結果";
+            } else {
+                nextBtn.innerText = "潛入下一層夢境 →";
+            }
+            nextBtn.style.display = 'inline-block';
+        }
+
+        // 前往下一題或結算
+        function nextQuestion() {
+            if (currentIdx < 14) {
+                currentIdx++;
+                loadQuestion();
+            } else {
+                showFinalResult();
+            }
+        }
+
+        // 結算與顯示評語級距
+        function showFinalResult() {
+            document.getElementById('quiz-status-block').style.display = 'none';
+            document.getElementById('quiz-flow-window').style.display = 'none';
+            document.getElementById('result-flow-window').style.display = 'block';
+            document.getElementById('progress-bar-ui').style.width = '100%';
+
+            document.getElementById('final-score-ui').innerText = score;
+            let commentContainer = document.getElementById('final-comment-ui');
+
+            // 嚴格依照評語級距設定顯示
+            if (score >= 130) {
+                commentContainer.innerHTML = `【<span style="color:var(--color-glow-gold); font-weight:bold;">完美破案！</span>你已經掌握大部分觀念。】<br><br><span style="font-size:1.05rem; color:#b3a9cf;">你對夢境的生理機制與心理投射擁有極高的穿透力，現實與夢境的界線已被你完全洞悉。</span>`;
+            } else if (score >= 90 && score <= 120) {
+                commentContainer.innerHTML = `【<span style="color:var(--color-ethereal-blue); font-weight:bold;">表現不錯！</span>再複習幾個觀念，就能更穩。】<br><br><span style="font-size:1.05rem; color:#b3a9cf;">大腦皮質的訊號重組得相當流暢，只要再捕捉幾個深層線索，你就能成為控夢大師。</span>`;
+            } else {
+                commentContainer.innerHTML = `【<span style="color:var(--color-glitch-red); font-weight:bold;">線索還有點混亂</span>，重新挑戰一次，下一輪就能抓到關鍵重點。】<br><br><span style="font-size:1.05rem; color:#b3a9cf;">意識碎片在虛無的日常場景裡迷失了。別擔心，再次轉動探針，下一趟旅程你就能定位關鍵！</span>`;
+            }
+        }
+
+        // 網頁載入時自動開局
+        window.onload = function() {
+            initDreamQuiz();
+        };
+    </script>
+</body>
+</html>
